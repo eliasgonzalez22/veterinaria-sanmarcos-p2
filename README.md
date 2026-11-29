@@ -19,7 +19,7 @@
 
 ## Descripción
 
-Aplicación web en React que permite a los dueños de mascotas revisar el catálogo de servicios de la veterinaria, registrarse e ingresar, y solicitar una cita eligiendo mascota, fecha y hora. La recepción accede a un panel de administración donde confirma las citas o propone otro horario, y gestiona el catálogo de servicios (crear, editar y eliminar). Los datos se simulan en JavaScript y se guardan en `localStorage`, sin backend.
+Aplicación web en React que permite a los dueños de mascotas revisar el catálogo de servicios de la veterinaria, registrarse e ingresar, y solicitar una cita eligiendo mascota, fecha y hora. La recepción accede a un panel donde confirma, reprograma, atiende o cancela citas, y el administrador además gestiona el catálogo de servicios (crear, editar y desactivar) y los usuarios. Desde la Parcial 3 todos los datos (usuarios, servicios y citas) vienen de la API Spring Boot y se guardan en MySQL.
 
 ## Aportes de desarrollo (`jav-rgb`)
 
@@ -67,12 +67,11 @@ src/
 ├── context/            ServiciosContext (catálogo), SesionContext (sesión)
 ├── services/           api (Axios), authService y usuarioService (API),
 │                       sesionService (token), servicioService y
-│                       citaService (localStorage hasta la semana 16)
-├── dto/                auth.dto (cuerpo del login y del registro)
+│                       citaService (API)
+├── dto/                auth.dto, usuario.dto, servicio.dto y cita.dto
 ├── hooks/              useTituloPagina
 ├── utils/              precios, validaciones, roles, mensajesError
-├── styles/             tema.css (estilo visual propio)
-└── data/               servicios (catálogo inicial de 31 servicios)
+└── styles/             tema.css (estilo visual propio)
 ```
 
 Las pruebas (`*.test.js` / `*.test.jsx`) están junto al archivo que prueban.
@@ -119,8 +118,10 @@ También se pueden crear dueños nuevos desde `/registro`. Son datos de demostra
 | Pieza | Archivo | Qué hace |
 |---|---|---|
 | Instancia de Axios | `src/services/api.js` | `baseURL` desde `VITE_API_URL`, `timeout` de 10 s, agrega `Authorization: Bearer <token>` y detecta el 401 de un token vencido. |
-| Services | `src/services/authService.js`, `usuarioService.js` | Una función por operación de la API; devuelven `respuesta.data`. |
-| DTO de entrada | `src/dto/auth.dto.js` | Arma el cuerpo exacto del login y del registro (sin `rol`: lo asigna el servidor). |
+| Services | `src/services/authService.js`, `usuarioService.js`, `servicioService.js`, `citaService.js` | Una función por operación de la API; las pantallas no usan Axios directamente. |
+| DTO | `src/dto/*.dto.js` | Arman el cuerpo exacto de cada petición y adaptan la respuesta a la vista (por ejemplo, la duración en minutos o la fecha y hora de la cita). |
+| Catálogo | `src/context/ServiciosContext.jsx` | Carga los servicios de `GET /servicios` (público) con estado de carga y error. |
+| Rol actualizado | `src/context/SesionContext.jsx` | Al cargar la página pide `GET /auth/me`; si el administrador cambió el rol, la interfaz usa el nuevo. |
 | Sesión | `src/services/sesionService.js`, `src/context/SesionContext.jsx` | Guarda el token, lo recupera al recargar y cierra la sesión cuando vence. |
 | Rutas por rol | `src/routes/RutaProtegida.jsx`, `src/App.jsx` | Sin sesión lleva al login; con un rol sin permiso muestra "Sin permiso". |
 | Mensajes de error | `src/utils/mensajesError.js` | Distingue error del servidor, tiempo agotado y falta de conexión. Sin `alert()`. |
@@ -139,8 +140,8 @@ Se guarda en **`sessionStorage`**:
 | Ruta | Quién entra |
 |---|---|
 | `/agendar/:id`, `/confirmacion`, `/resultado`, `/mis-citas` | Dueño de mascota |
-| `/admin`, `/admin/servicios`, `/admin/resumen` | Recepcionista y Administrador |
-| `/admin/usuarios` | Solo Administrador |
+| `/admin`, `/admin/resumen` | Recepcionista y Administrador |
+| `/admin/servicios`, `/admin/usuarios` | Solo Administrador |
 | `/perfil` | Cualquier usuario con sesión |
 
 Ocultar un botón o una ruta no es seguridad: el backend vuelve a comprobar el token y el rol en cada solicitud y responde 401 o 403.
@@ -161,7 +162,20 @@ Frontend en `localhost:5173` y backend en `localhost:8081` (EC2 con reenvío de 
 | 8 | Recepcionista o dueño en `/admin/usuarios` | "No tienes permiso para ver esta página" | ✅ |
 | 9 | Backend sin respuesta | "No fue posible contactar la API..." | ✅ |
 
-Pruebas unitarias: `npm run test:run`, 54 pruebas en verde (13 archivos).
+### Pruebas de catálogo y citas con la API (28-11-2026, por completar en la EC2)
+
+| # | Prueba | Resultado esperado | Obtenido |
+|---|---|---|---|
+| 10 | Catálogo sin sesión | Los servicios cargan desde `GET /servicios` | ⬜ |
+| 11 | Administrador crea, edita y desactiva un servicio | El cambio queda en MySQL y se ve en el catálogo | ⬜ |
+| 12 | Dueño intenta `POST /servicios` en Swagger | 403 | ⬜ |
+| 13 | Dueño agenda una cita | 201 y aparece en Mis citas | ⬜ |
+| 14 | Otro dueño agenda el mismo día y hora | 409 "Ya existe una cita agendada para esa fecha y hora" | ⬜ |
+| 15 | Recepcionista confirma y reprograma | Estado actualizado; 409 si el horario está ocupado | ⬜ |
+| 16 | Administrador cambia el rol de un usuario con sesión abierta | La siguiente petición ya usa el rol nuevo | ⬜ |
+| 17 | Administrador desactiva una cuenta con sesión abierta | La siguiente petición responde 401 y se cierra la sesión | ⬜ |
+
+Pruebas unitarias: `npm run test:run`, 70 pruebas (17 archivos).
 
 ## Material complementario
 
