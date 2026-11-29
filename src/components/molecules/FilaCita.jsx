@@ -10,7 +10,6 @@ export default function FilaCita(props) {
       <td>{cita.fecha} {cita.hora}</td>
       <td>
         <EtiquetaEstadoCita estado={cita.estado} />
-        {cita.propuesta && <div className="small mt-1">Propuesta: {cita.propuesta}</div>}
       </td>
       {props.children && <td>{props.children}</td>}
     </tr>

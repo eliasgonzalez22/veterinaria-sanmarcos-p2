@@ -1,16 +1,48 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Table } from 'react-bootstrap'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 import FilaCita from '../components/molecules/FilaCita'
 import Boton from '../components/atoms/Boton'
+import MensajeCarga from '../components/atoms/MensajeCarga'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useSesion } from '../context/SesionContext'
-import { listarCitasDeUsuario } from '../services/citaService'
+import { listarCitas, cambiarEstadoCita } from '../services/citaService'
+import { cambioEstadoRequestDto, estaCerrada } from '../dto/cita.dto'
+import { obtenerMensajeError } from '../utils/mensajesError'
 
 export default function MisCitas() {
   const navigate = useNavigate()
   const { sesion } = useSesion()
+  const [citas, setCitas] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
+  const [exito, setExito] = useState('')
+  const [porCancelar, setPorCancelar] = useState(null)
   useTituloPagina('Mis citas')
+
+  useEffect(() => {
+    if (!sesion) return undefined
+    let vigente = true
+    listarCitas()
+      .then((lista) => { if (vigente) setCitas(lista) })
+      .catch((e) => { if (vigente) setError(obtenerMensajeError(e)) })
+      .finally(() => { if (vigente) setCargando(false) })
+    return () => { vigente = false }
+  }, [sesion])
+
+  async function cancelar(id) {
+    setError('')
+    try {
+      const actualizada = await cambiarEstadoCita(id, cambioEstadoRequestDto('cancelada'))
+      setCitas((lista) => lista.map((c) => (c.id === id ? actualizada : c)))
+      setExito(`Cita N° ${id} cancelada.`)
+    } catch (e) {
+      setError(obtenerMensajeError(e))
+    } finally {
+      setPorCancelar(null)
+    }
+  }
 
   if (!sesion) {
     return (
@@ -21,26 +53,41 @@ export default function MisCitas() {
     )
   }
 
-  const citas = listarCitasDeUsuario(sesion.email)
-
   return (
     <PlantillaPublica>
       <h1 className="h3 mb-3">Mis citas</h1>
-      {citas.length === 0 ? (
+      {exito && <Alert variant="success" dismissible onClose={() => setExito('')}>{exito}</Alert>}
+      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
+      {cargando && <MensajeCarga texto="Cargando tus citas..." />}
+      {!cargando && citas.length === 0 && !error && (
         <Alert variant="info">Aún no tienes citas. Elige un servicio para agendar.</Alert>
-      ) : (
-        <Table responsive striped bordered>
+      )}
+      {citas.length > 0 && (
+        <Table responsive striped bordered className="align-middle">
           <thead>
             <tr>
               <th>Servicio</th>
               <th>Mascota</th>
               <th>Fecha y hora</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {citas.map((c) => (
-              <FilaCita key={c.id} cita={c} />
+              <FilaCita key={c.id} cita={c}>
+                {estaCerrada(c) ? (
+                  <span className="text-muted small">Sin acciones</span>
+                ) : porCancelar === c.id ? (
+                  <div className="d-flex gap-2 align-items-center">
+                    <span>¿Cancelar?</span>
+                    <Boton variante="danger" onClick={() => cancelar(c.id)}>Sí</Boton>
+                    <Boton variante="outline-secondary" onClick={() => setPorCancelar(null)}>No</Boton>
+                  </div>
+                ) : (
+                  <Boton variante="outline-danger" onClick={() => setPorCancelar(c.id)}>Cancelar cita</Boton>
+                )}
+              </FilaCita>
             ))}
           </tbody>
         </Table>

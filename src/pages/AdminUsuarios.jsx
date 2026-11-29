@@ -7,7 +7,7 @@ import Boton from '../components/atoms/Boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useSesion } from '../context/SesionContext'
 import { listarUsuarios, crearUsuario, actualizarUsuario, desactivarUsuario } from '../services/usuarioService'
-import { listarCitasDeUsuario } from '../services/citaService'
+import { listarCitas } from '../services/citaService'
 import { crearUsuarioRequestDto, actualizarUsuarioRequestDto } from '../dto/usuario.dto'
 import { obtenerMensajeError } from '../utils/mensajesError'
 import { nombreRol } from '../utils/roles'
@@ -15,6 +15,7 @@ import { nombreRol } from '../utils/roles'
 export default function AdminUsuarios() {
   const { sesion } = useSesion()
   const [usuarios, setUsuarios] = useState([])
+  const [citas, setCitas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
@@ -31,7 +32,12 @@ export default function AdminUsuarios() {
     setCargando(true)
     setError('')
     try {
-      setUsuarios(await listarUsuarios())
+      const [listaUsuarios, listaCitas] = await Promise.all([
+        listarUsuarios(),
+        listarCitas().catch(() => []),
+      ])
+      setUsuarios(listaUsuarios)
+      setCitas(listaCitas)
     } catch (e) {
       setError(obtenerMensajeError(e))
     } finally {
@@ -108,7 +114,8 @@ export default function AdminUsuarios() {
     }
   }
 
-  const historial = historialDe ? listarCitasDeUsuario(historialDe.email) : []
+  const citasDe = (usuario) => citas.filter((c) => c.duenoId === usuario.id)
+  const historial = historialDe ? citasDe(historialDe) : []
 
   return (
     <PlantillaAdmin>
@@ -149,7 +156,7 @@ export default function AdminUsuarios() {
                   <td>
                     <Badge bg={u.activo ? 'success' : 'secondary'}>{u.activo ? 'Activo' : 'Desactivado'}</Badge>
                   </td>
-                  <td>{listarCitasDeUsuario(u.email).length}</td>
+                  <td>{citasDe(u).length}</td>
                   <td>
                     <div className="d-flex flex-wrap gap-2">
                       <Boton variante="outline-primary" onClick={() => abrirEditar(u)}>Editar</Boton>

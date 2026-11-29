@@ -3,6 +3,7 @@ import { Row, Col, Alert } from 'react-bootstrap'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 import FormularioSolicitudCita from '../components/organisms/FormularioSolicitudCita'
 import Boton from '../components/atoms/Boton'
+import MensajeCarga from '../components/atoms/MensajeCarga'
 import { useServicios } from '../context/ServiciosContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useSesion } from '../context/SesionContext'
@@ -26,6 +27,14 @@ export default function Agendar() {
     )
   }
 
+  if (contexto.cargando) {
+    return (
+      <PlantillaPublica>
+        <MensajeCarga texto="Cargando servicio..." />
+      </PlantillaPublica>
+    )
+  }
+
   if (!servicio) {
     return (
       <PlantillaPublica>
@@ -41,6 +50,7 @@ export default function Agendar() {
       servicioNombre: servicio.nombre,
       precio: servicio.precio,
       mascota: datos.mascota,
+      especie: datos.especie,
       fecha: datos.fecha,
       hora: datos.hora,
       email: sesion.email,

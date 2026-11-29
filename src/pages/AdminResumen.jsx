@@ -25,12 +25,20 @@ function Indicador(props) {
 export default function AdminResumen() {
   const navigate = useNavigate()
   const contexto = useServicios()
-  const citas = listarCitas()
+  const [citas, setCitas] = useState([])
   const { sesion } = useSesion()
   const [totalUsuarios, setTotalUsuarios] = useState(null)
   const pendientes = citas.filter((c) => c.estado === 'pendiente')
   const confirmadas = citas.filter((c) => c.estado === 'confirmada')
   useTituloPagina('Admin · Resumen')
+
+  useEffect(() => {
+    let vigente = true
+    listarCitas()
+      .then((lista) => { if (vigente) setCitas(lista) })
+      .catch(() => { if (vigente) setCitas([]) })
+    return () => { vigente = false }
+  }, [])
 
   useEffect(() => {
     if (!sesion || sesion.rol !== ROLES.ADMINISTRADOR) return undefined

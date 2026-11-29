@@ -31,9 +31,14 @@ export default function Resultado() {
     <PlantillaPublica>
       <Alert variant="danger">
         <h1 className="h4">No pudimos registrar tu cita</h1>
-        <p className="mb-0">Ocurrió un problema. Intenta nuevamente.</p>
+        <p className="mb-0">{(estado && estado.mensaje) || 'Ocurrió un problema. Intenta nuevamente.'}</p>
       </Alert>
-      <Boton onClick={() => navigate('/servicios')}>Volver a servicios</Boton>
+      <div className="d-flex gap-2">
+        {estado && estado.servicioId && (
+          <Boton onClick={() => navigate(`/agendar/${estado.servicioId}`)}>Elegir otro horario</Boton>
+        )}
+        <Boton variante="outline-success" onClick={() => navigate('/servicios')}>Volver a servicios</Boton>
+      </div>
     </PlantillaPublica>
   )
 }

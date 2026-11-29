@@ -1,46 +1,41 @@
-const CLAVE = 'citas'
+import { api } from './api'
+import { citaDesdeApi } from '../dto/cita.dto'
+
 const CLAVE_EN_CURSO = 'solicitudEnCurso'
 
-function guardar(lista) {
-  localStorage.setItem(CLAVE, JSON.stringify(lista))
+export async function listarCitas() {
+  const respuesta = await api.get('/citas')
+  return respuesta.data.map(citaDesdeApi)
 }
 
-export function listarCitas() {
-  const guardado = localStorage.getItem(CLAVE)
-  return guardado ? JSON.parse(guardado) : []
+export async function obtenerCita(id) {
+  const respuesta = await api.get(`/citas/${id}`)
+  return citaDesdeApi(respuesta.data)
 }
 
-export function listarCitasDeUsuario(email) {
-  return listarCitas().filter((c) => c.email === email)
+export async function crearCita(dto) {
+  const respuesta = await api.post('/citas', dto)
+  return citaDesdeApi(respuesta.data)
 }
 
-export function crearCita(datos) {
-  const lista = listarCitas()
-  const id = lista.length ? Math.max(...lista.map((c) => c.id)) + 1 : 1
-  const nueva = { ...datos, id: id, estado: 'pendiente' }
-  guardar([...lista, nueva])
-  return nueva
-}
-
-export function cambiarEstadoCita(id, estado, propuesta) {
-  const lista = listarCitas()
-  if (!lista.some((c) => c.id === id)) return null
-  const nueva = lista.map((c) =>
-    c.id === id ? { ...c, estado: estado, propuesta: propuesta || '' } : c
-  )
-  guardar(nueva)
-  return nueva.find((c) => c.id === id)
+export async function cambiarEstadoCita(id, dto) {
+  const respuesta = await api.patch(`/citas/${id}/estado`, dto)
+  return citaDesdeApi(respuesta.data)
 }
 
 export function guardarSolicitudEnCurso(datos) {
-  localStorage.setItem(CLAVE_EN_CURSO, JSON.stringify(datos))
+  sessionStorage.setItem(CLAVE_EN_CURSO, JSON.stringify(datos))
 }
 
 export function obtenerSolicitudEnCurso() {
-  const guardado = localStorage.getItem(CLAVE_EN_CURSO)
-  return guardado ? JSON.parse(guardado) : null
+  try {
+    const guardado = sessionStorage.getItem(CLAVE_EN_CURSO)
+    return guardado ? JSON.parse(guardado) : null
+  } catch {
+    return null
+  }
 }
 
 export function limpiarSolicitudEnCurso() {
-  localStorage.removeItem(CLAVE_EN_CURSO)
+  sessionStorage.removeItem(CLAVE_EN_CURSO)
 }
