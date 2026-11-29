@@ -3,7 +3,7 @@ vi.mock('./api', () => ({
 }))
 
 import { api } from './api'
-import { iniciarSesion, registrarUsuario, cerrarSesion } from './authService'
+import { iniciarSesion, registrarUsuario, cerrarSesion, refrescarSesion } from './authService'
 import { obtenerSesion, obtenerToken } from './sesionService'
 
 const respuestaLogin = {
@@ -55,5 +55,17 @@ describe('authService', () => {
 
     expect(obtenerToken()).toBeNull()
     expect(obtenerSesion()).toBeNull()
+  })
+
+  it('refrescarSesion pide /auth/me y guarda el rol actual de la base de datos', async () => {
+    api.post.mockResolvedValue({ status: 200, data: respuestaLogin })
+    await iniciarSesion({ email: 'dueno@sanmarcos.cl', clave: '123456' })
+    api.get.mockResolvedValue({ status: 200, data: { ...respuestaLogin.usuario, rol: 'RECEPCIONISTA' } })
+
+    const usuario = await refrescarSesion()
+
+    expect(api.get).toHaveBeenCalledWith('/auth/me')
+    expect(usuario.rol).toBe('RECEPCIONISTA')
+    expect(obtenerSesion().rol).toBe('RECEPCIONISTA')
   })
 })

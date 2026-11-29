@@ -12,8 +12,8 @@ export async function registrarUsuario(dto) {
   return respuesta.data
 }
 
-export async function obtenerPerfil() {
-  const respuesta = await api.get('/usuarios/yo')
+export async function refrescarSesion() {
+  const respuesta = await api.get('/auth/me')
   actualizarUsuarioEnSesion(respuesta.data)
   return respuesta.data
 }

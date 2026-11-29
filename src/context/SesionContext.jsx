@@ -21,6 +21,15 @@ export function SesionProvider(props) {
   }, [])
 
   useEffect(() => {
+    if (!obtenerSesion()) return undefined
+    let vigente = true
+    authService.refrescarSesion()
+      .then((usuario) => { if (vigente) setSesion(usuario) })
+      .catch(() => {})
+    return () => { vigente = false }
+  }, [])
+
+  useEffect(() => {
     if (!sesion) return undefined
     const expira = obtenerExpiracion()
     if (!expira) return undefined
