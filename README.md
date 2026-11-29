@@ -2,7 +2,7 @@
 
 **Backend (Parcial 3):** https://github.com/eliasgonzalez22/veterinaria-sanmarcos-p3-backend
 
-**Página desplegada (entrega del 29-11-2026):** http://98.91.204.100:5173 · **Swagger:** http://98.91.204.100:8081/swagger-ui.html
+**Página desplegada (entrega del 29-11-2026):** http://54.160.203.202:5173 · **Swagger:** http://54.160.203.202:8081/swagger-ui.html
 
 **Equipo:** [Equipo 1]
 **Curso:** DSY1104 · Desarrollo Fullstack II · Duoc UC · 2026
