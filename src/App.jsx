@@ -52,9 +52,9 @@ export default function App() {
           <Route path="/resultado" element={protegida(<Resultado />, SOLO_DUENO)} />
           <Route path="/mis-citas" element={protegida(<MisCitas />, SOLO_DUENO)} />
           <Route path="/admin" element={protegida(<Admin />, ROLES_PERSONAL)} />
-          <Route path="/admin/servicios" element={protegida(<AdminServicios />, ROLES_PERSONAL)} />
-          <Route path="/admin/servicios/nuevo" element={protegida(<AdminServicioForm />, ROLES_PERSONAL)} />
-          <Route path="/admin/servicios/:id/editar" element={protegida(<AdminServicioForm />, ROLES_PERSONAL)} />
+          <Route path="/admin/servicios" element={protegida(<AdminServicios />, SOLO_ADMIN)} />
+          <Route path="/admin/servicios/nuevo" element={protegida(<AdminServicioForm />, SOLO_ADMIN)} />
+          <Route path="/admin/servicios/:id/editar" element={protegida(<AdminServicioForm />, SOLO_ADMIN)} />
           <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/admin/resumen" element={protegida(<AdminResumen />, ROLES_PERSONAL)} />

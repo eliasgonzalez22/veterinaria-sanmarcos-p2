@@ -1,43 +1,57 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import {
   listarServicios,
   crearServicio,
   actualizarServicio,
-  eliminarServicio,
+  desactivarServicio,
 } from '../services/servicioService'
+import { obtenerMensajeError } from '../utils/mensajesError'
 
 const ServiciosContext = createContext(null)
 
 export function ServiciosProvider(props) {
-  const [servicios, setServicios] = useState(listarServicios())
+  const [servicios, setServicios] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
 
-  function recargar() {
-    setServicios(listarServicios())
-  }
+  const recargar = useCallback(() => {
+    return listarServicios()
+      .then((lista) => {
+        setServicios(lista)
+        setError('')
+      })
+      .catch((e) => setError(obtenerMensajeError(e)))
+      .finally(() => setCargando(false))
+  }, [])
 
-  function crear(datos) {
-    const nuevo = crearServicio(datos)
+  useEffect(() => {
     recargar()
+  }, [recargar])
+
+  async function crear(dto) {
+    const nuevo = await crearServicio(dto)
+    await recargar()
     return nuevo
   }
 
-  function actualizar(id, cambios) {
-    const actualizado = actualizarServicio(id, cambios)
-    recargar()
+  async function actualizar(id, dto) {
+    const actualizado = await actualizarServicio(id, dto)
+    await recargar()
     return actualizado
   }
 
-  function eliminar(id) {
-    const resultado = eliminarServicio(id)
-    recargar()
-    return resultado
+  async function desactivar(id) {
+    await desactivarServicio(id)
+    await recargar()
   }
 
   const valor = {
     servicios: servicios,
+    cargando: cargando,
+    error: error,
     crear: crear,
     actualizar: actualizar,
-    eliminar: eliminar,
+    desactivar: desactivar,
     recargar: recargar,
   }
 

@@ -1,6 +1,8 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
+import { Alert } from 'react-bootstrap'
 import ListaServicios from '../components/organisms/ListaServicios'
+import MensajeCarga from '../components/atoms/MensajeCarga'
 import { useServicios } from '../context/ServiciosContext'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 
@@ -28,7 +30,11 @@ export default function Servicios() {
   return (
     <PlantillaPublica>
       <h1 className="h3 mb-3">{titulo}</h1>
-      <ListaServicios servicios={visibles} onVerDetalle={(id) => navigate(`/servicio/${id}`)} />
+      {contexto.cargando && <MensajeCarga texto="Cargando servicios..." />}
+      {contexto.error && <Alert variant="danger">{contexto.error}</Alert>}
+      {!contexto.cargando && !contexto.error && (
+        <ListaServicios servicios={visibles} onVerDetalle={(id) => navigate(`/servicio/${id}`)} />
+      )}
     </PlantillaPublica>
   )
 }

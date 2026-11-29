@@ -3,6 +3,7 @@ import {
   validarClave,
   validarNombre,
   validarConfirmacion,
+  validarDuracion,
 } from './validaciones'
 
 describe('validaciones', () => {
@@ -32,5 +33,11 @@ describe('validaciones', () => {
 
   it('rechaza contraseñas que no coinciden', () => {
     expect(validarConfirmacion('123456', '654321')).toBe('Las contraseñas no coinciden')
+  })
+
+  it('exige una duración entera de al menos 5 minutos', () => {
+    expect(validarDuracion('')).toBe('La duración es obligatoria')
+    expect(validarDuracion('3')).toBe('La duración mínima es 5 minutos')
+    expect(validarDuracion('30')).toBe('')
   })
 })

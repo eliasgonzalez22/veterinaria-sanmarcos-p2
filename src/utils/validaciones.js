@@ -54,6 +54,12 @@ export function validarObligatorio(valor, nombreCampo) {
   return ''
 }
 
+export function validarDuracion(minutos) {
+  if (minutos === '') return 'La duración es obligatoria'
+  if (!Number.isInteger(Number(minutos)) || Number(minutos) < 5) return 'La duración mínima es 5 minutos'
+  return ''
+}
+
 export function validarPrecio(precio) {
   if (precio === '') return 'El precio es obligatorio'
   if (isNaN(Number(precio)) || Number(precio) <= 0) return 'El precio debe ser un número mayor a 0'

@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import PlantillaPublica from '../components/templates/PlantillaPublica'
 import Boton from '../components/atoms/Boton'
 import EtiquetaEspecie from '../components/atoms/EtiquetaEspecie'
+import MensajeCarga from '../components/atoms/MensajeCarga'
 import { useServicios } from '../context/ServiciosContext'
 import { formatearPrecio } from '../utils/precios'
 import { useTituloPagina } from '../hooks/useTituloPagina'
@@ -13,7 +14,14 @@ export default function DetalleServicio() {
   const id = Number(params.id)
   const servicio = contexto.servicios.find((s) => s.id === id)
 
-  useTituloPagina(servicio ? servicio.nombre : 'Servicio no encontrado')
+  useTituloPagina(servicio ? servicio.nombre : 'Servicio')
+  if (contexto.cargando) {
+    return (
+      <PlantillaPublica>
+        <MensajeCarga texto="Cargando servicio..." />
+      </PlantillaPublica>
+    )
+  }
   if (!servicio) {
     return (
       <PlantillaPublica>

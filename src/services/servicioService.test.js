@@ -1,42 +1,81 @@
+vi.mock('./api', () => ({
+  api: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() },
+}))
+
+import { api } from './api'
 import {
   listarServicios,
   obtenerServicio,
   crearServicio,
   actualizarServicio,
-  eliminarServicio,
+  desactivarServicio,
 } from './servicioService'
 
-describe('servicioService', () => {
+const desdeApi = {
+  id: 1,
+  codigo: 'SV001',
+  categoria: 'Consultas',
+  nombre: 'Consulta general',
+  especie: 'Perro / Gato',
+  duracion: 30,
+  precio: 15000,
+  obs: null,
+  activo: true,
+}
+
+describe('servicioService (API)', () => {
   beforeEach(() => {
-    localStorage.clear()
+    vi.clearAllMocks()
   })
 
-  it('lista los 31 servicios iniciales', () => {
-    expect(listarServicios()).toHaveLength(31)
+  it('listarServicios hace GET /servicios y adapta la respuesta', async () => {
+    api.get.mockResolvedValue({ status: 200, data: [desdeApi] })
+
+    const lista = await listarServicios()
+
+    expect(api.get).toHaveBeenCalledWith('/servicios')
+    expect(lista[0]).toMatchObject({ codigo: 'SV001', duracion: '30 min', duracionMinutos: 30, obs: '' })
   })
 
-  it('obtiene un servicio por id', () => {
-    expect(obtenerServicio(1).codigo).toBe('SV001')
+  it('obtenerServicio hace GET /servicios/{id}', async () => {
+    api.get.mockResolvedValue({ status: 200, data: desdeApi })
+
+    const servicio = await obtenerServicio(1)
+
+    expect(api.get).toHaveBeenCalledWith('/servicios/1')
+    expect(servicio.nombre).toBe('Consulta general')
   })
 
-  it('devuelve null si el servicio no existe', () => {
-    expect(obtenerServicio(999)).toBeNull()
+  it('crearServicio hace POST /servicios con el DTO', async () => {
+    const dto = { codigo: 'OT010', categoria: 'Otros', nombre: 'Baño medicado', especie: 'Perro', duracion: 40, precio: 12000, obs: null }
+    api.post.mockResolvedValue({ status: 201, data: { id: 32, ...dto, activo: true } })
+
+    const creado = await crearServicio(dto)
+
+    expect(api.post).toHaveBeenCalledWith('/servicios', dto)
+    expect(creado.id).toBe(32)
   })
 
-  it('crea un servicio con id siguiente', () => {
-    const nuevo = crearServicio({ nombre: 'Baño medicado', precio: 12000 })
-    expect(nuevo.id).toBe(32)
-    expect(listarServicios()).toHaveLength(32)
+  it('actualizarServicio hace PUT /servicios/{id}', async () => {
+    api.put.mockResolvedValue({ status: 200, data: { ...desdeApi, precio: 18000 } })
+
+    const actualizado = await actualizarServicio(1, { ...desdeApi, precio: 18000 })
+
+    expect(api.put).toHaveBeenCalledWith('/servicios/1', { ...desdeApi, precio: 18000 })
+    expect(actualizado.precio).toBe(18000)
   })
 
-  it('actualiza solo los campos indicados', () => {
-    const actualizado = actualizarServicio(1, { precio: 99999 })
-    expect(actualizado.precio).toBe(99999)
-    expect(actualizado.codigo).toBe('SV001')
+  it('desactivarServicio hace DELETE /servicios/{id}', async () => {
+    api.delete.mockResolvedValue({ status: 204 })
+
+    await desactivarServicio(1)
+
+    expect(api.delete).toHaveBeenCalledWith('/servicios/1')
   })
 
-  it('elimina un servicio', () => {
-    expect(eliminarServicio(1)).toBe(true)
-    expect(obtenerServicio(1)).toBeNull()
+  it('propaga el 403 cuando el rol no es ADMINISTRADOR', async () => {
+    api.post.mockRejectedValue({ response: { status: 403, data: { mensaje: 'Sin permiso' } } })
+
+    await expect(crearServicio({})).rejects.toMatchObject({ response: { status: 403 } })
   })
 })

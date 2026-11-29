@@ -3,7 +3,7 @@ import { Form } from 'react-bootstrap'
 import CampoFormulario from '../molecules/CampoFormulario'
 import Selector from '../atoms/Selector'
 import Boton from '../atoms/Boton'
-import { validarObligatorio, validarPrecio } from '../../utils/validaciones'
+import { validarObligatorio, validarPrecio, validarDuracion } from '../../utils/validaciones'
 
 export default function FormularioServicio(props) {
   const base = props.inicial || {
@@ -11,11 +11,15 @@ export default function FormularioServicio(props) {
     categoria: props.categorias[0],
     nombre: '',
     especie: 'Perro / Gato',
-    duracion: '30 min',
+    duracionMinutos: 30,
     precio: '',
     obs: '',
   }
-  const [datos, setDatos] = useState({ ...base, precio: String(base.precio) })
+  const [datos, setDatos] = useState({
+    ...base,
+    duracionMinutos: String(base.duracionMinutos),
+    precio: String(base.precio),
+  })
   const [errores, setErrores] = useState({ codigo: '', nombre: '', duracion: '', precio: '' })
 
   function cambiar(campo, valor) {
@@ -27,16 +31,12 @@ export default function FormularioServicio(props) {
     const nuevos = {
       codigo: validarObligatorio(datos.codigo, 'El código'),
       nombre: validarObligatorio(datos.nombre, 'El nombre'),
-      duracion: validarObligatorio(datos.duracion, 'La duración'),
+      duracion: validarDuracion(datos.duracionMinutos),
       precio: validarPrecio(datos.precio),
     }
     setErrores(nuevos)
     if (!nuevos.codigo && !nuevos.nombre && !nuevos.duracion && !nuevos.precio) {
-      props.onEnviar({
-        ...datos,
-        nombre: datos.nombre.trim(),
-        precio: Number(datos.precio),
-      })
+      props.onEnviar(datos)
     }
   }
 
@@ -54,11 +54,11 @@ export default function FormularioServicio(props) {
         />
       </Form.Group>
       <CampoFormulario id="srv-especie" etiqueta="Especie" valor={datos.especie} onCambio={(v) => cambiar('especie', v)} error="" />
-      <CampoFormulario id="srv-duracion" etiqueta="Duración" valor={datos.duracion} onCambio={(v) => cambiar('duracion', v)} error={errores.duracion} />
+      <CampoFormulario id="srv-duracion" etiqueta="Duración (minutos)" tipo="number" valor={datos.duracionMinutos} onCambio={(v) => cambiar('duracionMinutos', v)} error={errores.duracion} />
       <CampoFormulario id="srv-precio" etiqueta="Precio (CLP)" tipo="number" valor={datos.precio} onCambio={(v) => cambiar('precio', v)} error={errores.precio} />
       <CampoFormulario id="srv-obs" etiqueta="Observaciones (opcional)" valor={datos.obs} onCambio={(v) => cambiar('obs', v)} error="" />
       <div className="d-flex gap-2">
-        <Boton tipo="submit">Guardar</Boton>
+        <Boton tipo="submit" disabled={props.enviando}>{props.enviando ? 'Guardando...' : 'Guardar'}</Boton>
         <Boton variante="outline-secondary" onClick={props.onCancelar}>Cancelar</Boton>
       </div>
     </Form>
