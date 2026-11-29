@@ -2,7 +2,7 @@
 
 **Backend (Parcial 3):** https://github.com/eliasgonzalez22/veterinaria-sanmarcos-p3-backend
 
-**Página desplegada (entrega del 29-11-2026):** http://107.22.5.41:5173 · **Swagger:** http://107.22.5.41:8081/swagger-ui.html
+**Página desplegada (entrega del 29-11-2026):** http://98.91.204.100:5173 · **Swagger:** http://98.91.204.100:8081/swagger-ui.html
 
 **Equipo:** [Equipo 1]
 **Curso:** DSY1104 · Desarrollo Fullstack II · Duoc UC · 2026
@@ -164,18 +164,20 @@ Frontend en `localhost:5173` y backend en `localhost:8081` (EC2 con reenvío de 
 | 8 | Recepcionista o dueño en `/admin/usuarios` | "No tienes permiso para ver esta página" | ✅ |
 | 9 | Backend sin respuesta | "No fue posible contactar la API..." | ✅ |
 
-### Pruebas de catálogo y citas con la API (28-11-2026, por completar en la EC2)
+### Pruebas de catálogo y citas con la API (29-11-2026, ejecutadas en la EC2)
 
 | # | Prueba | Resultado esperado | Obtenido |
 |---|---|---|---|
-| 10 | Catálogo sin sesión | Los servicios cargan desde `GET /servicios` | ⬜ |
-| 11 | Administrador crea, edita y desactiva un servicio | El cambio queda en MySQL y se ve en el catálogo | ⬜ |
-| 12 | Dueño intenta `POST /servicios` en Swagger | 403 | ⬜ |
-| 13 | Dueño agenda una cita | 201 y aparece en Mis citas | ⬜ |
-| 14 | Otro dueño agenda el mismo día y hora | 409 "Ya existe una cita agendada para esa fecha y hora" | ⬜ |
-| 15 | Recepcionista confirma y reprograma | Estado actualizado; 409 si el horario está ocupado | ⬜ |
-| 16 | Administrador cambia el rol de un usuario con sesión abierta | La siguiente petición ya usa el rol nuevo | ⬜ |
-| 17 | Administrador desactiva una cuenta con sesión abierta | La siguiente petición responde 401 y se cierra la sesión | ⬜ |
+| 10 | Catálogo sin sesión | Los servicios cargan desde `GET /servicios` | ✅ Cargaron 31 servicios sin iniciar sesión |
+| 11 | Administrador crea, edita y desactiva un servicio | El cambio queda en MySQL y se ve en el catálogo | ✅ Servicio `QAJ001` creado, editado, visto en el catálogo y desactivado |
+| 12 | Dueño intenta `POST /servicios` en Swagger | 403 | ✅ `POST /api/v1/servicios` respondió 403 |
+| 13 | Dueño agenda una cita | 201 y aparece en Mis citas | ✅ Cita N.º 1 creada y visible en Mis citas con estado Pendiente |
+| 14 | Otro dueño agenda el mismo día y hora | 409 "Ya existe una cita agendada para esa fecha y hora" | ✅ El segundo dueño recibió el conflicto 409; pudo agendar en otro horario |
+| 15 | Recepcionista confirma y reprograma | Estado actualizado; 409 si el horario está ocupado | ✅ Confirmó una cita; horario ocupado dio 409 y uno libre quedó Reprogramada |
+| 16 | Administrador cambia el rol de un usuario con sesión abierta | La siguiente petición ya usa el rol nuevo | ✅ Con el JWT previo, `GET /auth/me` devolvió `RECEPCIONISTA` tras cambiar el rol |
+| 17 | Administrador desactiva una cuenta con sesión abierta | La siguiente petición responde 401 y se cierra la sesión | ✅ La API devolvió 401 y la sesión frontend terminó en `/login` |
+
+Nota: la prueba 16 se verificó reutilizando el JWT previo en Swagger. La cuenta QA y el servicio `QAJ001` quedaron desactivados al finalizar.
 
 Pruebas unitarias: `npm run test:run`, 70 pruebas (17 archivos).
 
