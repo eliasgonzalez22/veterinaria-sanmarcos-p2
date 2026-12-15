@@ -50,7 +50,10 @@ export default function PlantillaAdmin(props) {
             <Nav>
               <Nav.Link {...propsEnlace('/admin')}>Citas</Nav.Link>
               {sesion.rol === ROLES.ADMINISTRADOR && (
-                <Nav.Link {...propsEnlace('/admin/servicios')}>Servicios</Nav.Link>
+                <>
+                  <Nav.Link {...propsEnlace('/admin/servicios')}>Servicios</Nav.Link>
+                  <Nav.Link {...propsEnlace('/admin/categorias')}>Categorías</Nav.Link>
+                </>
               )}
               <Nav.Link {...propsEnlace('/admin/resumen')}>Resumen</Nav.Link>
               {sesion.rol === ROLES.ADMINISTRADOR && (

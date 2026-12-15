@@ -40,6 +40,9 @@ export default function DetalleServicio() {
           <h1 className="h3">{servicio.nombre}</h1>
           <p className="mb-1">Categoría: {servicio.categoria}</p>
           <p className="mb-1">Duración: {servicio.duracion}</p>
+          <p className="mb-1">
+            Disponibilidad: {servicio.activo ? 'disponible para agendar de lunes a sábado, de 09:00 a 19:00, en bloques de 30 minutos' : 'no disponible'}
+          </p>
           {servicio.obs && <p className="mb-1">Observaciones: {servicio.obs}</p>}
           <p className="fs-4 fw-bold mt-3">{formatearPrecio(servicio.precio)}</p>
           <div className="d-flex gap-2">

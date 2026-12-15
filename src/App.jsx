@@ -19,6 +19,7 @@ import Nosotros from './pages/Nosotros'
 import Categorias from './pages/Categorias'
 import AdminResumen from './pages/AdminResumen'
 import AdminUsuarios from './pages/AdminUsuarios'
+import AdminCategorias from './pages/AdminCategorias'
 import Perfil from './pages/Perfil'
 import RutaProtegida from './routes/RutaProtegida'
 import { SesionProvider } from './context/SesionContext'
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/admin/resumen" element={protegida(<AdminResumen />, ROLES_PERSONAL)} />
           <Route path="/admin/usuarios" element={protegida(<AdminUsuarios />, SOLO_ADMIN)} />
+          <Route path="/admin/categorias" element={protegida(<AdminCategorias />, SOLO_ADMIN)} />
           <Route path="/perfil" element={protegida(<Perfil />)} />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>

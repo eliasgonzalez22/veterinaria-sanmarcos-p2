@@ -8,7 +8,7 @@ import { validarObligatorio, validarPrecio, validarDuracion } from '../../utils/
 export default function FormularioServicio(props) {
   const base = props.inicial || {
     codigo: '',
-    categoria: props.categorias[0],
+    categoriaId: props.categorias[0] ? props.categorias[0].id : '',
     nombre: '',
     especie: 'Perro / Gato',
     duracionMinutos: 30,
@@ -17,10 +17,11 @@ export default function FormularioServicio(props) {
   }
   const [datos, setDatos] = useState({
     ...base,
+    categoriaId: String(base.categoriaId || ''),
     duracionMinutos: String(base.duracionMinutos),
     precio: String(base.precio),
   })
-  const [errores, setErrores] = useState({ codigo: '', nombre: '', duracion: '', precio: '' })
+  const [errores, setErrores] = useState({ codigo: '', nombre: '', categoria: '', duracion: '', precio: '' })
 
   function cambiar(campo, valor) {
     setDatos({ ...datos, [campo]: valor })
@@ -31,11 +32,12 @@ export default function FormularioServicio(props) {
     const nuevos = {
       codigo: validarObligatorio(datos.codigo, 'El código'),
       nombre: validarObligatorio(datos.nombre, 'El nombre'),
+      categoria: datos.categoriaId ? '' : 'Elige una categoría',
       duracion: validarDuracion(datos.duracionMinutos),
       precio: validarPrecio(datos.precio),
     }
     setErrores(nuevos)
-    if (!nuevos.codigo && !nuevos.nombre && !nuevos.duracion && !nuevos.precio) {
+    if (Object.values(nuevos).every((e) => !e)) {
       props.onEnviar(datos)
     }
   }
@@ -48,10 +50,12 @@ export default function FormularioServicio(props) {
       <Form.Group className="mb-3" controlId="srv-categoria">
         <Form.Label>Categoría</Form.Label>
         <Selector
-          opciones={props.categorias}
-          value={datos.categoria}
-          onChange={(e) => cambiar('categoria', e.target.value)}
+          opciones={props.categorias.map((c) => ({ valor: String(c.id), texto: c.nombre }))}
+          value={datos.categoriaId}
+          onChange={(e) => cambiar('categoriaId', e.target.value)}
+          isInvalid={Boolean(errores.categoria)}
         />
+        {errores.categoria && <Form.Control.Feedback type="invalid">{errores.categoria}</Form.Control.Feedback>}
       </Form.Group>
       <CampoFormulario id="srv-especie" etiqueta="Especie" valor={datos.especie} onCambio={(v) => cambiar('especie', v)} error="" />
       <CampoFormulario id="srv-duracion" etiqueta="Duración (minutos)" tipo="number" valor={datos.duracionMinutos} onCambio={(v) => cambiar('duracionMinutos', v)} error={errores.duracion} />

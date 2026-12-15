@@ -10,15 +10,13 @@ import { useTituloPagina } from '../hooks/useTituloPagina'
 import { servicioRequestDto } from '../dto/servicio.dto'
 import { obtenerMensajeError } from '../utils/mensajesError'
 
-const CATEGORIAS_BASE = ['Consultas', 'Vacunación', 'Cirugía', 'Desparasitación', 'Exámenes', 'Otros']
-
 export default function AdminServicioForm() {
   const navigate = useNavigate()
   const params = useParams()
   const contexto = useServicios()
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
-  const categorias = [...new Set([...CATEGORIAS_BASE, ...contexto.servicios.map((s) => s.categoria)])]
+  const categorias = contexto.categoriasActivas
   const editando = params.id !== undefined
   const servicio = editando ? contexto.servicios.find((s) => s.id === Number(params.id)) : null
 

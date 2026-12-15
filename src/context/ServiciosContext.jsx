@@ -5,19 +5,27 @@ import {
   actualizarServicio,
   desactivarServicio,
 } from '../services/servicioService'
+import {
+  listarCategorias,
+  crearCategoria,
+  actualizarCategoria,
+  desactivarCategoria,
+} from '../services/categoriaService'
 import { obtenerMensajeError } from '../utils/mensajesError'
 
 const ServiciosContext = createContext(null)
 
 export function ServiciosProvider(props) {
   const [servicios, setServicios] = useState([])
+  const [listaCategorias, setListaCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
   const recargar = useCallback(() => {
-    return listarServicios()
-      .then((lista) => {
-        setServicios(lista)
+    return Promise.all([listarServicios(), listarCategorias()])
+      .then(([listaServicios, categorias]) => {
+        setServicios(listaServicios)
+        setListaCategorias(categorias)
         setError('')
       })
       .catch((e) => setError(obtenerMensajeError(e)))
@@ -28,31 +36,28 @@ export function ServiciosProvider(props) {
     recargar()
   }, [recargar])
 
-  async function crear(dto) {
-    const nuevo = await crearServicio(dto)
+  async function conRecarga(operacion) {
+    const resultado = await operacion()
     await recargar()
-    return nuevo
+    return resultado
   }
 
-  async function actualizar(id, dto) {
-    const actualizado = await actualizarServicio(id, dto)
-    await recargar()
-    return actualizado
-  }
-
-  async function desactivar(id) {
-    await desactivarServicio(id)
-    await recargar()
-  }
+  const categoriasActivas = listaCategorias.filter((c) => c.activo)
 
   const valor = {
     servicios: servicios,
+    listaCategorias: listaCategorias,
+    categoriasActivas: categoriasActivas,
+    categorias: categoriasActivas.map((c) => c.nombre),
     cargando: cargando,
     error: error,
-    crear: crear,
-    actualizar: actualizar,
-    desactivar: desactivar,
     recargar: recargar,
+    crear: (dto) => conRecarga(() => crearServicio(dto)),
+    actualizar: (id, dto) => conRecarga(() => actualizarServicio(id, dto)),
+    desactivar: (id) => conRecarga(() => desactivarServicio(id)),
+    crearCategoria: (dto) => conRecarga(() => crearCategoria(dto)),
+    actualizarCategoria: (id, dto) => conRecarga(() => actualizarCategoria(id, dto)),
+    desactivarCategoria: (id) => conRecarga(() => desactivarCategoria(id)),
   }
 
   return <ServiciosContext.Provider value={valor}>{props.children}</ServiciosContext.Provider>

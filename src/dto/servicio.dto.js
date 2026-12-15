@@ -7,6 +7,7 @@ export function servicioDesdeApi(dto) {
   return {
     id: dto.id,
     codigo: dto.codigo,
+    categoriaId: dto.categoriaId,
     categoria: dto.categoria,
     nombre: dto.nombre,
     especie: dto.especie,
@@ -22,7 +23,7 @@ export function servicioRequestDto(formulario) {
   const obs = (formulario.obs || '').trim()
   return {
     codigo: formulario.codigo.trim().toUpperCase(),
-    categoria: formulario.categoria.trim(),
+    categoriaId: Number(formulario.categoriaId),
     nombre: formulario.nombre.trim(),
     especie: formulario.especie.trim(),
     duracion: Number(formulario.duracionMinutos),

@@ -9,7 +9,7 @@ export default function PlantillaPublica(props) {
   const navigate = useNavigate()
   const ubicacion = useLocation()
   const contexto = useServicios()
-  const categorias = [...new Set(contexto.servicios.map((s) => s.categoria))]
+  const categorias = contexto.categorias
   const { sesion, salir: cerrarSesion } = useSesion()
 
   const salir = () => {

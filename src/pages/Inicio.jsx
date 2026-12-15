@@ -8,7 +8,7 @@ import imagenVeterinaria from '../assets/veterinaria-inicio.jpg'
 export default function Inicio() {
   const navigate = useNavigate()
   const contexto = useServicios()
-  const categorias = [...new Set(contexto.servicios.map((s) => s.categoria))]
+  const categorias = contexto.categorias
   useTituloPagina('Inicio')
 
   return (

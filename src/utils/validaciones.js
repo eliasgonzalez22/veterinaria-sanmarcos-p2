@@ -65,3 +65,10 @@ export function validarPrecio(precio) {
   if (isNaN(Number(precio)) || Number(precio) <= 0) return 'El precio debe ser un número mayor a 0'
   return ''
 }
+
+export function validarNombreCategoria(nombre) {
+  const limpio = (nombre || '').trim()
+  if (!limpio) return 'El nombre es obligatorio'
+  if (limpio.length < 3 || limpio.length > 40) return 'El nombre debe tener entre 3 y 40 caracteres'
+  return ''
+}
