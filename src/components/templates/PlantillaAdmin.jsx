@@ -49,6 +49,7 @@ export default function PlantillaAdmin(props) {
           <nav aria-label="Administración">
             <Nav>
               <Nav.Link {...propsEnlace('/admin')}>Citas</Nav.Link>
+              <Nav.Link {...propsEnlace('/admin/pacientes')}>Pacientes</Nav.Link>
               {sesion.rol === ROLES.ADMINISTRADOR && (
                 <>
                   <Nav.Link {...propsEnlace('/admin/servicios')}>Servicios</Nav.Link>

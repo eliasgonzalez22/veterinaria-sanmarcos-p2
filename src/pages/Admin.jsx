@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Alert, Modal, Table } from 'react-bootstrap'
 import PlantillaAdmin from '../components/templates/PlantillaAdmin'
 import FilaCita from '../components/molecules/FilaCita'
@@ -20,6 +21,7 @@ const TEXTO_ESTADO = {
 }
 
 export default function Admin() {
+  const navigate = useNavigate()
   const [citas, setCitas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -93,6 +95,14 @@ export default function Admin() {
                   <Boton variante="outline-secondary" onClick={() => setCitaSeleccionada(c)}>
                     Ver ficha
                   </Boton>
+                  <Boton variante="outline-secondary" onClick={() => navigate(`/cita/${c.id}`)}>
+                    Comprobante
+                  </Boton>
+                  {c.mascotaId && (
+                    <Boton variante="outline-secondary" onClick={() => navigate(`/admin/pacientes/${c.mascotaId}`)}>
+                      Historial de {c.mascota}
+                    </Boton>
+                  )}
                   {!estaCerrada(c) && (
                     <>
                       {c.estado !== 'confirmada' && (
@@ -107,6 +117,7 @@ export default function Admin() {
                         <div className="d-flex gap-2">
                           <CampoTexto
                             type="datetime-local"
+                            step={1800}
                             aria-label="Nuevo horario"
                             value={propuesta}
                             onChange={(e) => setPropuesta(e.target.value)}
@@ -114,7 +125,12 @@ export default function Admin() {
                           <Boton disabled={procesando === c.id} onClick={() => enviarPropuesta(c.id)}>Enviar</Boton>
                         </div>
                       )}
-                      {c.estado === 'confirmada' && (
+                      {c.estado === 'confirmada' && c.mascotaId && (
+                        <Boton variante="outline-success" onClick={() => navigate(`/admin/pacientes/${c.mascotaId}?cita=${c.id}`)}>
+                          Registrar atención
+                        </Boton>
+                      )}
+                      {c.estado === 'confirmada' && !c.mascotaId && (
                         <Boton variante="outline-success" disabled={procesando === c.id} onClick={() => cambiar(c.id, 'atendida')}>
                           Marcar atendida
                         </Boton>

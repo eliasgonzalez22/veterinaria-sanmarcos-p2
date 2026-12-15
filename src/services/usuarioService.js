@@ -5,6 +5,11 @@ export async function listarUsuarios() {
   return respuesta.data
 }
 
+export async function listarDuenos() {
+  const respuesta = await api.get('/usuarios/duenos')
+  return respuesta.data
+}
+
 export async function crearUsuario(dto) {
   const respuesta = await api.post('/usuarios', dto)
   return respuesta.data

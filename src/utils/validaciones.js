@@ -103,3 +103,18 @@ export function validarFechaNacimiento(fecha) {
   return ''
 }
 
+export function validarVacuna(vacuna) {
+  const errores = {
+    nombre: validarObligatorio(vacuna.nombre, 'El nombre de la vacuna'),
+    fechaAplicacion: '',
+    fechaVencimiento: '',
+  }
+  if (!vacuna.fechaAplicacion) errores.fechaAplicacion = 'Indica la fecha de aplicación'
+  else if (vacuna.fechaAplicacion > fechaHoy()) errores.fechaAplicacion = 'La fecha de aplicación no puede ser futura'
+  if (!vacuna.fechaVencimiento) errores.fechaVencimiento = 'Indica la fecha de vencimiento'
+  else if (vacuna.fechaAplicacion && vacuna.fechaVencimiento <= vacuna.fechaAplicacion) {
+    errores.fechaVencimiento = 'El vencimiento debe ser posterior a la aplicación'
+  }
+  return errores
+}
+

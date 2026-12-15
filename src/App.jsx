@@ -23,6 +23,8 @@ import AdminCategorias from './pages/AdminCategorias'
 import MisMascotas from './pages/MisMascotas'
 import HistorialMascota from './pages/HistorialMascota'
 import Comprobante from './pages/Comprobante'
+import AdminPacientes from './pages/AdminPacientes'
+import AdminPaciente from './pages/AdminPaciente'
 import Perfil from './pages/Perfil'
 import RutaProtegida from './routes/RutaProtegida'
 import { SesionProvider } from './context/SesionContext'
@@ -67,6 +69,8 @@ export default function App() {
           <Route path="/admin/resumen" element={protegida(<AdminResumen />, ROLES_PERSONAL)} />
           <Route path="/admin/usuarios" element={protegida(<AdminUsuarios />, SOLO_ADMIN)} />
           <Route path="/admin/categorias" element={protegida(<AdminCategorias />, SOLO_ADMIN)} />
+          <Route path="/admin/pacientes" element={protegida(<AdminPacientes />, ROLES_PERSONAL)} />
+          <Route path="/admin/pacientes/:id" element={protegida(<AdminPaciente />, ROLES_PERSONAL)} />
           <Route path="/perfil" element={protegida(<Perfil />)} />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>
