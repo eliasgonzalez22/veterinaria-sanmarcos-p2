@@ -18,6 +18,12 @@ export async function refrescarSesion() {
   return respuesta.data
 }
 
+export async function renovarToken() {
+  const respuesta = await api.post('/auth/renovar')
+  guardarSesion(respuesta.data)
+  return respuesta.data.usuario
+}
+
 export function cerrarSesion() {
   limpiarSesion()
 }

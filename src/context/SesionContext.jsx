@@ -1,6 +1,12 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import * as authService from '../services/authService'
-import { obtenerSesion, obtenerExpiracion, actualizarUsuarioEnSesion } from '../services/sesionService'
+import {
+  obtenerSesion,
+  obtenerExpiracion,
+  actualizarUsuarioEnSesion,
+  debeRenovar,
+  MINUTOS_ANTES_DE_RENOVAR,
+} from '../services/sesionService'
 import { EVENTO_SESION_VENCIDA } from '../services/api'
 
 const SesionContext = createContext(null)
@@ -10,6 +16,34 @@ const AVISO_VENCIDA = 'Tu sesión venció. Ingresa nuevamente.'
 export function SesionProvider(props) {
   const [sesion, setSesion] = useState(() => obtenerSesion())
   const [aviso, setAviso] = useState('')
+  const ultimaActividad = useRef(Date.now())
+
+  useEffect(() => {
+    function registrarActividad() {
+      ultimaActividad.current = Date.now()
+    }
+    window.addEventListener('click', registrarActividad)
+    window.addEventListener('keydown', registrarActividad)
+    return () => {
+      window.removeEventListener('click', registrarActividad)
+      window.removeEventListener('keydown', registrarActividad)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!sesion) return undefined
+    const expira = obtenerExpiracion()
+    if (!expira) return undefined
+    const espera = Math.max(expira - MINUTOS_ANTES_DE_RENOVAR * 60_000 - Date.now(), 0)
+    const temporizador = setTimeout(() => {
+      if (debeRenovar(obtenerExpiracion(), ultimaActividad.current)) {
+        authService.renovarToken()
+          .then((usuario) => setSesion(usuario))
+          .catch(() => {})
+      }
+    }, espera)
+    return () => clearTimeout(temporizador)
+  }, [sesion])
 
   useEffect(() => {
     function alVencer() {

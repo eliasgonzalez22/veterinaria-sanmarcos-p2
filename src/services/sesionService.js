@@ -57,3 +57,14 @@ export function actualizarUsuarioEnSesion(usuario) {
   sessionStorage.setItem(CLAVE, JSON.stringify(nueva))
   return usuario
 }
+
+export const MINUTOS_ANTES_DE_RENOVAR = 10
+export const MINUTOS_INACTIVIDAD = 15
+
+export function debeRenovar(expiraEn, ultimaActividad, ahora = Date.now()) {
+  if (!expiraEn) return false
+  const quedaPoco = expiraEn - ahora <= MINUTOS_ANTES_DE_RENOVAR * 60_000
+  const estaActivo = ahora - ultimaActividad <= MINUTOS_INACTIVIDAD * 60_000
+  return quedaPoco && estaActivo && expiraEn > ahora
+}
+
