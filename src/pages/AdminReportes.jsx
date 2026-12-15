@@ -26,7 +26,12 @@ function TablaConteo(props) {
         {props.filas.map((f) => (
           <tr key={f.nombre}>
             <td>{f.nombre}</td>
-            <td><ProgressBar now={(f.cantidad * 100) / maximo} label={f.cantidad} variant="success" /></td>
+            <td>
+              <div className="d-flex align-items-center gap-2">
+                <ProgressBar className="flex-grow-1" now={(f.cantidad * 100) / maximo} variant="success" aria-label={`${f.nombre}: ${f.cantidad}`} />
+                <small className="text-nowrap">{f.cantidad}</small>
+              </div>
+            </td>
           </tr>
         ))}
       </tbody>

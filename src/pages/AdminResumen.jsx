@@ -66,12 +66,15 @@ export default function AdminResumen() {
                     <td className="text-capitalize">{nombreDia(d.fecha)} {d.fecha}</td>
                     <td>{d.libres} de {d.total}</td>
                     <td>
-                      <ProgressBar
-                        now={d.porcentajeOcupacion}
-                        label={`${d.porcentajeOcupacion}%`}
-                        variant={d.critico ? 'danger' : d.porcentajeOcupacion >= 50 ? 'warning' : 'success'}
-                        aria-label={`Ocupación ${d.porcentajeOcupacion}%`}
-                      />
+                      <div className="d-flex align-items-center gap-2">
+                        <ProgressBar
+                          className="flex-grow-1"
+                          now={d.porcentajeOcupacion}
+                          variant={d.critico ? 'danger' : d.porcentajeOcupacion >= 50 ? 'warning' : 'success'}
+                          aria-label={`Ocupación ${d.porcentajeOcupacion}%`}
+                        />
+                        <small className="text-nowrap">{d.porcentajeOcupacion}%</small>
+                      </div>
                     </td>
                     <td>{d.critico ? <Badge bg="danger">Crítico</Badge> : <Badge bg="success">Con cupos</Badge>}</td>
                   </tr>
