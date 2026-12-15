@@ -34,10 +34,6 @@ export default function Navbar(props) {
             <Nav className="me-auto">
               <Nav.Link {...enlace('/')}>Inicio</Nav.Link>
               <Nav.Link {...enlace('/servicios')}>Servicios</Nav.Link>
-              <Nav.Link {...enlace('/contacto')}>Contacto</Nav.Link>
-              <Nav.Link {...enlace('/ofertas')}>Ofertas</Nav.Link>
-              <Nav.Link {...enlace('/blog')}>Blog</Nav.Link>
-              <Nav.Link {...enlace('/nosotros')}>Nosotros</Nav.Link>
               <NavDropdown title="Categorías" id="menu-categorias" active={esActual('/categoria')}>
                 {props.categorias.map((c) => (
                   <NavDropdown.Item
@@ -49,27 +45,46 @@ export default function Navbar(props) {
                   </NavDropdown.Item>
                 ))}
               </NavDropdown>
+              <Nav.Link {...enlace('/ofertas')}>Ofertas</Nav.Link>
+              <Nav.Link {...enlace('/blog')}>Blog</Nav.Link>
+              <Nav.Link {...enlace('/nosotros')}>Nosotros</Nav.Link>
+              <Nav.Link {...enlace('/contacto')}>Contacto</Nav.Link>
+            </Nav>
+            <div className="buscador-barra my-2 my-xl-0 me-xl-3">
+              <BuscadorServicios onBuscar={props.onBuscar} />
+            </div>
+            <Nav>
               {props.sesion ? (
-                <>
+                <NavDropdown
+                  title={props.sesion.nombre}
+                  id="menu-cuenta"
+                  align="end"
+                  active={['/admin', '/mis-mascotas', '/mis-citas', '/perfil'].some(esActual)}
+                >
                   {esPersonal(props.sesion) ? (
-                    <Nav.Link {...enlace('/admin')}>Panel</Nav.Link>
+                    <NavDropdown.Item {...enlace('/admin')} active={esActual('/admin')}>Panel</NavDropdown.Item>
                   ) : (
                     <>
-                      <Nav.Link {...enlace('/mis-mascotas')}>Mis mascotas</Nav.Link>
-                      <Nav.Link {...enlace('/mis-citas')}>Mis citas</Nav.Link>
+                      <NavDropdown.Item {...enlace('/mis-mascotas')} active={esActual('/mis-mascotas')}>
+                        Mis mascotas
+                      </NavDropdown.Item>
+                      <NavDropdown.Item {...enlace('/mis-citas')} active={esActual('/mis-citas')}>
+                        Mis citas
+                      </NavDropdown.Item>
                     </>
                   )}
-                  <Nav.Link {...enlace('/perfil')}>Perfil</Nav.Link>
-                  <Nav.Link
+                  <NavDropdown.Item {...enlace('/perfil')} active={esActual('/perfil')}>Perfil</NavDropdown.Item>
+                  <NavDropdown.Divider />
+                  <NavDropdown.Item
                     href="/"
                     onClick={(e) => {
                       e.preventDefault()
                       props.onSalir()
                     }}
                   >
-                    Cerrar sesión ({props.sesion.nombre})
-                  </Nav.Link>
-                </>
+                    Cerrar sesión
+                  </NavDropdown.Item>
+                </NavDropdown>
               ) : (
                 <>
                   <Nav.Link {...enlace('/login')}>Ingresar</Nav.Link>
@@ -77,7 +92,6 @@ export default function Navbar(props) {
                 </>
               )}
             </Nav>
-            <BuscadorServicios onBuscar={props.onBuscar} />
           </BarraNav.Collapse>
         </Container>
       </BarraNav>

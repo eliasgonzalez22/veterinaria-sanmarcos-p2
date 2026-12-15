@@ -211,6 +211,10 @@ body {
 }
 
 /* El buscador de la barra usa un botón claro sobre fondo verde */
+.buscador-barra input {
+  min-width: 11rem;
+}
+
 .navbar .btn-outline-light:hover {
   color: var(--vsm-verde-oscuro);
 }
