@@ -118,3 +118,18 @@ export function validarVacuna(vacuna) {
   return errores
 }
 
+export function validarMensajeContacto(mensaje) {
+  const largo = (mensaje || '').trim().length
+  if (largo === 0) return 'Escribe tu mensaje'
+  if (largo < 10) return 'El mensaje debe tener al menos 10 caracteres'
+  if (largo > 500) return 'El mensaje admite hasta 500 caracteres'
+  return ''
+}
+
+export function validarTelefono(telefono) {
+  const limpio = (telefono || '').replace(/[\s-]/g, '')
+  if (!limpio) return ''
+  if (!/^(\+?56)?9\d{8}$/.test(limpio)) return 'Ingresa un teléfono válido, por ejemplo +56 9 1234 5678'
+  return ''
+}
+
