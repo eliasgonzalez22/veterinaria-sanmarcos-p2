@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Container, Nav, Alert } from 'react-bootstrap'
+import { Container, Nav, NavDropdown, Alert } from 'react-bootstrap'
 import Boton from '../atoms/Boton'
 import { useSesion } from '../../context/SesionContext'
 import { esPersonal, nombreRol, ROLES } from '../../utils/roles'
@@ -65,10 +65,23 @@ export default function PlantillaAdmin(props) {
               )}
             </Nav>
           </nav>
-          <div className="d-flex align-items-center gap-2">
-            <span className="small">{sesion.nombre} · {nombreRol(sesion.rol)}</span>
-            <Boton variante="outline-light" onClick={salir}>Cerrar sesión</Boton>
-          </div>
+          <Nav>
+            <NavDropdown title={sesion.nombre} id="menu-cuenta-panel" align="end">
+              <NavDropdown.Header>{nombreRol(sesion.rol)}</NavDropdown.Header>
+              <NavDropdown.Item href="/" onClick={(e) => ir(e, '/')}>Ver sitio</NavDropdown.Item>
+              <NavDropdown.Item href="/perfil" onClick={(e) => ir(e, '/perfil')}>Perfil</NavDropdown.Item>
+              <NavDropdown.Divider />
+              <NavDropdown.Item
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault()
+                  salir()
+                }}
+              >
+                Cerrar sesión
+              </NavDropdown.Item>
+            </NavDropdown>
+          </Nav>
         </Container>
       </header>
       <Container as="main" className="py-4">{props.children}</Container>
