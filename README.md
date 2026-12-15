@@ -6,9 +6,11 @@
 
 **Video de presentación EFT:** https://drive.google.com/file/d/1Cod1-lyaavLWZyNk6i-fYgOwmWiVtY9i/view?usp=drive_link
 
-**Página desplegada (entrega del 29-11-2026):** http://54.160.203.202:5173 · **Swagger:** http://54.160.203.202:8081/swagger-ui.html
+**Página desplegada (usada en el video del EFT, 15-12-2026):** http://98.83.157.113:5173 · **Swagger:** http://98.83.157.113:8081/swagger-ui.html
 
-**Equipo:** [Equipo 1]
+La IP pública de la EC2 cambia cada vez que se inicia el laboratorio de AWS Academy; con la instancia encendida, `despliegue/ver-direcciones.sh` (repositorio backend) muestra la dirección vigente.
+
+**Equipo:** Equipo 1 · Sección 003D
 **Curso:** DSY1104 · Desarrollo Fullstack II · Duoc UC · 2026
 
 ## Integrantes
