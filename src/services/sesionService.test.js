@@ -1,4 +1,4 @@
-import { guardarSesion, obtenerSesion, obtenerToken, limpiarSesion, actualizarUsuarioEnSesion } from './sesionService'
+import { guardarSesion, obtenerSesion, obtenerToken, limpiarSesion, actualizarUsuarioEnSesion, debeRenovar } from './sesionService'
 
 const usuario = { id: 1, nombre: 'Administrador', email: 'admin@sanmarcos.cl', rol: 'ADMINISTRADOR' }
 
@@ -48,5 +48,14 @@ describe('sesionService', () => {
     guardarSesion({ token: 'abc', expiraEnSegundos: 3600, usuario: usuario })
     limpiarSesion()
     expect(obtenerSesion()).toBeNull()
+  })
+
+  it('renueva solo si quedan 10 minutos o menos y el usuario estuvo activo', () => {
+    const ahora = 1_000_000_000
+    const minuto = 60_000
+    expect(debeRenovar(ahora + 5 * minuto, ahora - minuto, ahora)).toBe(true)
+    expect(debeRenovar(ahora + 30 * minuto, ahora - minuto, ahora)).toBe(false)
+    expect(debeRenovar(ahora + 5 * minuto, ahora - 20 * minuto, ahora)).toBe(false)
+    expect(debeRenovar(ahora - minuto, ahora, ahora)).toBe(false)
   })
 })

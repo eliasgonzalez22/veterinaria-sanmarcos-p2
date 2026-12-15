@@ -3,7 +3,7 @@ vi.mock('./api', () => ({
 }))
 
 import { api } from './api'
-import { iniciarSesion, registrarUsuario, cerrarSesion, refrescarSesion } from './authService'
+import { iniciarSesion, registrarUsuario, cerrarSesion, refrescarSesion, renovarToken } from './authService'
 import { obtenerSesion, obtenerToken } from './sesionService'
 
 const respuestaLogin = {
@@ -67,5 +67,15 @@ describe('authService', () => {
     expect(api.get).toHaveBeenCalledWith('/auth/me')
     expect(usuario.rol).toBe('RECEPCIONISTA')
     expect(obtenerSesion().rol).toBe('RECEPCIONISTA')
+  })
+
+  it('renovarToken pide POST /auth/renovar y guarda el token nuevo', async () => {
+    api.post.mockResolvedValue({ status: 200, data: { ...respuestaLogin, token: 'token.renovado' } })
+
+    const usuario = await renovarToken()
+
+    expect(api.post).toHaveBeenCalledWith('/auth/renovar')
+    expect(obtenerToken()).toBe('token.renovado')
+    expect(usuario.email).toBe('dueno@sanmarcos.cl')
   })
 })

@@ -22,9 +22,9 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{js,jsx}'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
+      reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: './coverage',
-      include: ['src/utils/**/*.js', 'src/services/**/*.js', 'src/components/**/*.jsx'],
+      include: ['src/utils/**/*.js', 'src/services/**/*.js', 'src/dto/**/*.js', 'src/components/**/*.jsx'],
     },
   },
 })
