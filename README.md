@@ -183,7 +183,7 @@ Frontend en `localhost:5173` y backend en `localhost:8081` (EC2 con reenvío de 
 
 Nota: la prueba 16 se verificó reutilizando el JWT previo en Swagger. La cuenta QA y el servicio `QAJ001` quedaron desactivados al finalizar.
 
-Pruebas unitarias en la entrega de la EP3: 70 pruebas (17 archivos). En el EFT: 112 pruebas (30 archivos); ver la sección Módulos del EFT.
+Pruebas unitarias en la entrega de la EP3: 70 pruebas (17 archivos). En el EFT: 114 pruebas (31 archivos); ver la sección Módulos del EFT.
 
 ## Módulos del EFT
 

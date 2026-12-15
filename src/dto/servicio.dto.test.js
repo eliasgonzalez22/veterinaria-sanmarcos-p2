@@ -14,13 +14,13 @@ describe('servicio.dto', () => {
     expect(servicio.obs).toBe('')
   })
 
-  it('arma el request con tipos numéricos y código en mayúsculas', () => {
+  it('arma el request con tipos numéricos, la categoría por id y el código en mayúsculas', () => {
     const dto = servicioRequestDto({
-      codigo: ' ot010 ', categoria: 'Otros', nombre: ' Baño medicado ', especie: 'Perro',
+      codigo: ' ot010 ', categoriaId: '6', nombre: ' Baño medicado ', especie: 'Perro',
       duracionMinutos: '40', precio: '12000', obs: '  ',
     })
     expect(dto).toEqual({
-      codigo: 'OT010', categoria: 'Otros', nombre: 'Baño medicado', especie: 'Perro',
+      codigo: 'OT010', categoriaId: 6, nombre: 'Baño medicado', especie: 'Perro',
       duracion: 40, precio: 12000, obs: null,
     })
   })
