@@ -1,6 +1,10 @@
-# Veterinaria San Marcos · Frontend (Parciales 2 y 3)
+# Veterinaria San Marcos · Frontend (EFT)
 
-**Backend (Parcial 3):** https://github.com/eliasgonzalez22/veterinaria-sanmarcos-p3-backend
+**Backend:** https://github.com/eliasgonzalez22/veterinaria-sanmarcos-p3-backend
+
+**Documentación del proyecto (Google Drive):** https://drive.google.com/drive/folders/1DLfZtx6ix_a1IyR5G7Z-I99Fv8B1fT5A?usp=drive_link
+
+**Video de presentación EFT:** _pendiente: enlace directo al MP4_
 
 **Página desplegada (entrega del 29-11-2026):** http://54.160.203.202:5173 · **Swagger:** http://54.160.203.202:8081/swagger-ui.html
 
@@ -141,10 +145,10 @@ Se guarda en **`sessionStorage`**:
 
 | Ruta | Quién entra |
 |---|---|
-| `/agendar/:id`, `/confirmacion`, `/resultado`, `/mis-citas` | Dueño de mascota |
-| `/admin`, `/admin/resumen` | Recepcionista y Administrador |
-| `/admin/servicios`, `/admin/usuarios` | Solo Administrador |
-| `/perfil` | Cualquier usuario con sesión |
+| `/agendar/:id`, `/confirmacion`, `/resultado`, `/mis-citas`, `/mis-mascotas`, `/mis-mascotas/:id` | Dueño de mascota |
+| `/admin`, `/admin/resumen`, `/admin/pacientes`, `/admin/pacientes/:id` | Recepcionista y Administrador |
+| `/admin/servicios`, `/admin/categorias`, `/admin/usuarios`, `/admin/reportes` | Solo Administrador |
+| `/perfil`, `/cita/:id` (comprobante; la API verifica que la cita sea suya o que sea personal) | Cualquier usuario con sesión |
 
 Ocultar un botón o una ruta no es seguridad: el backend vuelve a comprobar el token y el rol en cada solicitud y responde 401 o 403.
 
@@ -179,7 +183,31 @@ Frontend en `localhost:5173` y backend en `localhost:8081` (EC2 con reenvío de 
 
 Nota: la prueba 16 se verificó reutilizando el JWT previo en Swagger. La cuenta QA y el servicio `QAJ001` quedaron desactivados al finalizar.
 
-Pruebas unitarias: `npm run test:run`, 70 pruebas (17 archivos).
+Pruebas unitarias en la entrega de la EP3: 70 pruebas (17 archivos). En el EFT: 112 pruebas (30 archivos); ver la sección Módulos del EFT.
+
+## Módulos del EFT
+
+| Módulo | Pantalla | Endpoint |
+|---|---|---|
+| Categorías (CRUD, filtro del catálogo) | `/admin/categorias`, `/categorias`, `/categoria/:nombre` | `/api/v1/categorias` |
+| Mascotas del dueño y fichas de pacientes | `/mis-mascotas`, `/admin/pacientes` | `/api/v1/mascotas` |
+| Historial clínico y de vacunas, avisos de vencimiento | `/mis-mascotas/:id`, `/admin/pacientes/:id`, Mis citas | `/mascotas/{id}/historial`, `/atenciones`, `/vacunas`, `/vacunas/por-vencer` |
+| Solicitud con mascota, motivo y bloque libre | `/agendar/:id` | `GET /disponibilidad`, `POST /citas` |
+| Comprobante consultable e imprimible | `/cita/:id` | `GET /citas/{id}` |
+| Ítems críticos (agenda, citas por confirmar, vacunas, controles) | `/admin/resumen` | `GET /reportes/criticos` |
+| Reportes de atenciones por período y pacientes nuevos | `/admin/reportes` | `GET /reportes/atenciones` |
+| Perfil | `/perfil` | `PUT /usuarios/{id}` |
+| Contacto validado y mapa con indicaciones | `/contacto` | — |
+| Renovación de la sesión | Automática (10 minutos antes de vencer, si hay actividad) | `POST /auth/renovar` |
+
+### Pruebas unitarias y cobertura
+
+```bash
+npm run test:run   # ejecuta todas las pruebas
+npm run test:cov   # pruebas + cobertura (texto en la terminal y reporte HTML en coverage/index.html)
+```
+
+La cobertura mide `src/utils`, `src/services`, `src/dto` y `src/components`. Las páginas se prueban en el navegador (pruebas de integración de este README).
 
 ## Material complementario
 
