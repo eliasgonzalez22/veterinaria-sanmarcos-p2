@@ -4,7 +4,7 @@
 
 **Documentación del proyecto (Google Drive):** https://drive.google.com/drive/folders/1DLfZtx6ix_a1IyR5G7Z-I99Fv8B1fT5A?usp=drive_link
 
-**Video de presentación EFT:** _pendiente: enlace directo al MP4_
+**Video de presentación EFT:** https://drive.google.com/file/d/1Cod1-lyaavLWZyNk6i-fYgOwmWiVtY9i/view?usp=drive_link
 
 **Página desplegada (entrega del 29-11-2026):** http://54.160.203.202:5173 · **Swagger:** http://54.160.203.202:8081/swagger-ui.html
 
