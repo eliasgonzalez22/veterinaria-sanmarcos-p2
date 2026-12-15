@@ -5,9 +5,11 @@ import PlantillaPublica from '../components/templates/PlantillaPublica'
 import FilaCita from '../components/molecules/FilaCita'
 import Boton from '../components/atoms/Boton'
 import MensajeCarga from '../components/atoms/MensajeCarga'
+import AvisosVacunas from '../components/molecules/AvisosVacunas'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useSesion } from '../context/SesionContext'
 import { listarCitas, cambiarEstadoCita } from '../services/citaService'
+import { listarVacunasPorVencer } from '../services/mascotaService'
 import { cambioEstadoRequestDto, estaCerrada } from '../dto/cita.dto'
 import { obtenerMensajeError } from '../utils/mensajesError'
 
@@ -19,11 +21,15 @@ export default function MisCitas() {
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
   const [porCancelar, setPorCancelar] = useState(null)
+  const [avisos, setAvisos] = useState([])
   useTituloPagina('Mis citas')
 
   useEffect(() => {
     if (!sesion) return undefined
     let vigente = true
+    listarVacunasPorVencer()
+      .then((vacunas) => { if (vigente) setAvisos(vacunas) })
+      .catch(() => {})
     listarCitas()
       .then((lista) => { if (vigente) setCitas(lista) })
       .catch((e) => { if (vigente) setError(obtenerMensajeError(e)) })
@@ -56,6 +62,7 @@ export default function MisCitas() {
   return (
     <PlantillaPublica>
       <h1 className="h3 mb-3">Mis citas</h1>
+      <AvisosVacunas vacunas={avisos} />
       {exito && <Alert variant="success" dismissible onClose={() => setExito('')}>{exito}</Alert>}
       {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
       {cargando && <MensajeCarga texto="Cargando tus citas..." />}
@@ -76,17 +83,19 @@ export default function MisCitas() {
           <tbody>
             {citas.map((c) => (
               <FilaCita key={c.id} cita={c}>
-                {estaCerrada(c) ? (
-                  <span className="text-muted small">Sin acciones</span>
-                ) : porCancelar === c.id ? (
-                  <div className="d-flex gap-2 align-items-center">
-                    <span>¿Cancelar?</span>
-                    <Boton variante="danger" onClick={() => cancelar(c.id)}>Sí</Boton>
-                    <Boton variante="outline-secondary" onClick={() => setPorCancelar(null)}>No</Boton>
-                  </div>
-                ) : (
-                  <Boton variante="outline-danger" onClick={() => setPorCancelar(c.id)}>Cancelar cita</Boton>
-                )}
+                <div className="d-flex flex-wrap gap-2 align-items-center">
+                  <Boton variante="outline-success" onClick={() => navigate(`/cita/${c.id}`)}>Comprobante</Boton>
+                  {!estaCerrada(c) && porCancelar === c.id && (
+                    <>
+                      <span>¿Cancelar?</span>
+                      <Boton variante="danger" onClick={() => cancelar(c.id)}>Sí</Boton>
+                      <Boton variante="outline-secondary" onClick={() => setPorCancelar(null)}>No</Boton>
+                    </>
+                  )}
+                  {!estaCerrada(c) && porCancelar !== c.id && (
+                    <Boton variante="outline-danger" onClick={() => setPorCancelar(c.id)}>Cancelar cita</Boton>
+                  )}
+                </div>
               </FilaCita>
             ))}
           </tbody>

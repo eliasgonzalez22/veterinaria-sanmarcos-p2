@@ -72,3 +72,34 @@ export function validarNombreCategoria(nombre) {
   if (limpio.length < 3 || limpio.length > 40) return 'El nombre debe tener entre 3 y 40 caracteres'
   return ''
 }
+
+export function validarMotivo(motivo) {
+  if ((motivo || '').trim().length > 255) return 'El motivo admite hasta 255 caracteres'
+  return ''
+}
+
+export function esDomingo(fecha) {
+  return new Date(`${fecha}T12:00:00`).getDay() === 0
+}
+
+export function validarFechaHabil(fecha) {
+  const error = validarFecha(fecha)
+  if (error) return error
+  if (esDomingo(fecha)) return 'La clínica no atiende los domingos'
+  return ''
+}
+
+export function validarPeso(peso) {
+  if (peso === '' || peso === null || peso === undefined) return ''
+  const numero = Number(peso)
+  if (Number.isNaN(numero) || numero <= 0) return 'El peso debe ser mayor que 0'
+  if (numero > 150) return 'El peso máximo es 150 kg'
+  return ''
+}
+
+export function validarFechaNacimiento(fecha) {
+  if (!fecha) return ''
+  if (fecha > fechaHoy()) return 'La fecha de nacimiento no puede ser futura'
+  return ''
+}
+

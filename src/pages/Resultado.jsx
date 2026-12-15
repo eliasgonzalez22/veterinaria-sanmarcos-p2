@@ -16,11 +16,12 @@ export default function Resultado() {
         <Alert variant="success">
           <h1 className="h4">¡Solicitud enviada!</h1>
           <p className="mb-0">
-            Tu cita N° {estado.id} quedó pendiente. La recepción la confirmará o te propondrá otro horario.
+            Tu cita N° {estado.id} (comprobante {estado.comprobante}) quedó pendiente. La recepción la confirmará o te propondrá otro horario.
           </p>
         </Alert>
         <div className="d-flex gap-2">
-          <Boton onClick={() => navigate('/mis-citas')}>Ver mis citas</Boton>
+          <Boton onClick={() => navigate(`/cita/${estado.id}`)}>Ver comprobante</Boton>
+          <Boton variante="outline-success" onClick={() => navigate('/mis-citas')}>Ver mis citas</Boton>
           <Boton variante="outline-success" onClick={() => navigate('/')}>Ir al inicio</Boton>
         </div>
       </PlantillaPublica>

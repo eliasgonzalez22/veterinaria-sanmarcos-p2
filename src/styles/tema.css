@@ -346,6 +346,8 @@ a:focus-visible,
 @media print {
   .navbar,
   .pie-pagina,
+  .encabezado-panel,
+  .no-imprimir,
   .btn {
     display: none !important;
   }

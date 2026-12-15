@@ -54,7 +54,10 @@ export default function Navbar(props) {
                   {esPersonal(props.sesion) ? (
                     <Nav.Link {...enlace('/admin')}>Panel</Nav.Link>
                   ) : (
-                    <Nav.Link {...enlace('/mis-citas')}>Mis citas</Nav.Link>
+                    <>
+                      <Nav.Link {...enlace('/mis-mascotas')}>Mis mascotas</Nav.Link>
+                      <Nav.Link {...enlace('/mis-citas')}>Mis citas</Nav.Link>
+                    </>
                   )}
                   <Nav.Link {...enlace('/perfil')}>Perfil</Nav.Link>
                   <Nav.Link

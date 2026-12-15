@@ -33,7 +33,7 @@ export default function Confirmacion() {
     try {
       const cita = await crearCita(citaRequestDto(solicitud))
       limpiarSolicitudEnCurso()
-      navigate('/resultado', { state: { ok: true, id: cita.id } })
+      navigate('/resultado', { state: { ok: true, id: cita.id, comprobante: cita.comprobante } })
     } catch (error) {
       const estado = error && error.response ? error.response.status : null
       navigate('/resultado', {
@@ -60,6 +60,7 @@ export default function Confirmacion() {
               <h2 className="h6 mt-3">Tu cita</h2>
               <p className="mb-1">Servicio: {solicitud.servicioNombre}</p>
               <p className="mb-1">Mascota: {solicitud.mascota} ({solicitud.especie})</p>
+              {solicitud.motivo && <p className="mb-1">Motivo: {solicitud.motivo}</p>}
               <p className="mb-1">Fecha y hora: {solicitud.fecha} a las {solicitud.hora}</p>
               <p className="fw-bold mt-2">Valor: {formatearPrecio(solicitud.precio)}</p>
               <div className="d-flex gap-2">

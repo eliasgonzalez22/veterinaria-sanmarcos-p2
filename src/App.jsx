@@ -20,6 +20,9 @@ import Categorias from './pages/Categorias'
 import AdminResumen from './pages/AdminResumen'
 import AdminUsuarios from './pages/AdminUsuarios'
 import AdminCategorias from './pages/AdminCategorias'
+import MisMascotas from './pages/MisMascotas'
+import HistorialMascota from './pages/HistorialMascota'
+import Comprobante from './pages/Comprobante'
 import Perfil from './pages/Perfil'
 import RutaProtegida from './routes/RutaProtegida'
 import { SesionProvider } from './context/SesionContext'
@@ -52,6 +55,9 @@ export default function App() {
           <Route path="/confirmacion" element={protegida(<Confirmacion />, SOLO_DUENO)} />
           <Route path="/resultado" element={protegida(<Resultado />, SOLO_DUENO)} />
           <Route path="/mis-citas" element={protegida(<MisCitas />, SOLO_DUENO)} />
+          <Route path="/mis-mascotas" element={protegida(<MisMascotas />, SOLO_DUENO)} />
+          <Route path="/mis-mascotas/:id" element={protegida(<HistorialMascota />, SOLO_DUENO)} />
+          <Route path="/cita/:id" element={protegida(<Comprobante />)} />
           <Route path="/admin" element={protegida(<Admin />, ROLES_PERSONAL)} />
           <Route path="/admin/servicios" element={protegida(<AdminServicios />, SOLO_ADMIN)} />
           <Route path="/admin/servicios/nuevo" element={protegida(<AdminServicioForm />, SOLO_ADMIN)} />

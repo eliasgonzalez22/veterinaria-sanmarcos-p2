@@ -1,9 +1,13 @@
 import { citaRequestDto, cambioEstadoRequestDto, citaDesdeApi, estaCerrada } from './cita.dto'
 
 describe('cita.dto', () => {
-  it('arma el request con fecha y hora en formato ISO', () => {
-    const dto = citaRequestDto({ servicioId: 1, mascota: ' Luna ', especie: 'Perro', fecha: '2026-12-10', hora: '10:30' })
-    expect(dto).toEqual({ servicioId: 1, mascotaNombre: 'Luna', mascotaEspecie: 'Perro', fechaHora: '2026-12-10T10:30:00' })
+  it('arma el request con la mascota registrada, el motivo y la fecha y hora en formato ISO', () => {
+    const dto = citaRequestDto({ servicioId: 1, mascotaId: 4, motivo: ' Control anual ', fecha: '2026-12-10', hora: '10:30' })
+    expect(dto).toEqual({ servicioId: 1, mascotaId: 4, motivo: 'Control anual', fechaHora: '2026-12-10T10:30:00' })
+  })
+
+  it('envía el motivo vacío como null', () => {
+    expect(citaRequestDto({ servicioId: 1, mascotaId: 4, motivo: '  ', fecha: '2026-12-10', hora: '09:00' }).motivo).toBeNull()
   })
 
   it('agrega el nuevo horario solo al reprogramar', () => {

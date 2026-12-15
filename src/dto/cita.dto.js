@@ -5,11 +5,12 @@ export function fechaHoraIso(fecha, hora) {
 }
 
 export function citaRequestDto(solicitud) {
+  const motivo = (solicitud.motivo || '').trim()
   return {
     servicioId: solicitud.servicioId,
-    mascotaNombre: solicitud.mascota.trim(),
-    mascotaEspecie: solicitud.especie,
+    mascotaId: solicitud.mascotaId,
     fechaHora: fechaHoraIso(solicitud.fecha, solicitud.hora),
+    motivo: motivo || null,
   }
 }
 
@@ -24,18 +25,23 @@ export function cambioEstadoRequestDto(estado, nuevaFecha, nuevaHora) {
 export function citaDesdeApi(dto) {
   return {
     id: dto.id,
+    comprobante: dto.comprobante || '',
     duenoId: dto.duenoId,
     nombre: dto.duenoNombre,
     email: dto.duenoEmail,
     servicioId: dto.servicioId,
     servicioNombre: dto.servicioNombre,
     precio: dto.servicioPrecio,
+    mascotaId: dto.mascotaId ?? null,
     mascota: dto.mascotaNombre,
     especie: dto.mascotaEspecie,
     fecha: dto.fechaHora.slice(0, 10),
     hora: dto.fechaHora.slice(11, 16),
     estado: dto.estado.toLowerCase(),
     observacion: dto.observacionClinica || '',
+    motivo: dto.motivo || '',
+    duracion: dto.servicioDuracion ?? null,
+    creadaEl: dto.fechaCreacion ? dto.fechaCreacion.slice(0, 16).replace('T', ' ') : '',
   }
 }
 
